@@ -1,294 +1,86 @@
-# Aplicativo de Gestão de Chamados – TUR
+# Industrial Ticket Management App (Architecture Case Study)
 
-> Solução integrada para priorização e gerenciamento de notas de manutenção e atendimento por turno.
+> Integrated solution architecture for prioritizing and managing shift maintenance notifications and operational tickets.
 
-![Status](https://img.shields.io/badge/status-conclu%C3%ADdo-brightgreen)
-![Código](https://img.shields.io/badge/c%C3%B3digo-privado%20%2F%20fechado-red)
+![Status](https://img.shields.io/badge/status-completed-brightgreen)
+![Code](https://img.shields.io/badge/code-architecture%20case%20study-blue)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
-![Google Cloud](https://img.shields.io/badge/Google%20Cloud-dados-4285F4)
-![SharePoint](https://img.shields.io/badge/SharePoint-armazenamento-0078D4)
-![Power Apps](https://img.shields.io/badge/Power%20Apps-interface-742774)
+![Google Cloud](https://img.shields.io/badge/Google%20Cloud-data-4285F4)
+![SharePoint](https://img.shields.io/badge/SharePoint-storage-0078D4)
+![Power Apps](https://img.shields.io/badge/Power%20Apps-UI-742774)
+
+> **Note on Open-Source Implementation:** For a full, reproducible open-source implementation with executable code, MySQL schema migrations, RBAC, immutable audit trails, and automated tests, see **Enterprise Maintenance Platform**.
 
 ---
 
-## Nota de Confidencialidade e Restrição de Código
+## Confidentiality & Scope Notice
 
-> **Atenção:** este repositório possui finalidade exclusivamente documental e de apresentação da arquitetura do projeto.
+> **Note:** This repository serves exclusively as an architectural and technical documentation case study.
 
-O **Aplicativo de Gestão de Chamados – TUR** foi desenvolvido como uma solução corporativa interna.
-
-Devido a acordos de confidencialidade (NDA), políticas de governança e proteção de propriedade intelectual, os seguintes componentes **não estão disponíveis neste repositório**:
-
-- Código-fonte completo da aplicação corporativa;
-- Dados reais ou dados de teste;
-- Credenciais e segredos;
-- Scripts internos de ETL;
-- Arquivos de configuração sensíveis;
-- Informações proprietárias dos sistemas corporativos.
-
-O conteúdo disponibilizado tem como objetivo demonstrar **arquitetura, tecnologias utilizadas, fluxo de dados e conceitos técnicos** empregados na solução.
+Due to confidentiality agreements and intellectual property protection, proprietary source code, production data, credentials, internal ETL scripts, and sensitive corporate configurations are **not** included in this repository.
 
 ---
 
-## Sobre o Projeto
+## Project Overview
 
-O **Aplicativo de Gestão de Chamados – TUR** foi desenvolvido para centralizar, organizar e priorizar as notas de manutenção e atendimento operacional de cada turno.
+The **Industrial Ticket Management App** was designed to centralize, structure, and prioritize shift-level maintenance notifications and operational requests.
 
-A solução integra informações provenientes do **SAP e de sistemas legados**, processa os dados por meio de um pipeline desenvolvido em **Python** e disponibiliza as informações tratadas em uma interface operacional construída com **Microsoft Power Apps**.
-
-O objetivo principal é proporcionar à coordenação uma **visão única da fila de atendimento**, permitindo que as demandas sejam classificadas de acordo com critérios de criticidade e acompanhadas até sua conclusão.
+The architecture integrates data from **ERP/SAP and legacy systems**, processes and scores records via a **Python ETL pipeline**, and surfaces a unified prioritized queue in **Microsoft Power Apps** so shift coordinators can triage and track work until closure.
 
 ---
 
-## Desafios Resolvidos
+## Challenges Addressed
 
-### Visão Unificada
-
-Consolidação das notas provenientes do SAP e de sistemas legados em uma única fila operacional.
-
-### Priorização
-
-Aplicação de critérios de criticidade para ordenar dinamicamente as demandas de manutenção.
-
-### Rastreabilidade
-
-Registro das alterações de status, priorizações e notas concluídas, permitindo maior controle sobre o histórico operacional.
-
-### Agilidade na Tomada de Decisão
-
-Disponibilização de informações organizadas em uma única interface, reduzindo a necessidade de consultar diferentes ferramentas.
+- **Unified Queue**: Consolidates maintenance notifications from SAP and legacy sources into a single operational view.
+- **Dynamic Prioritization**: Applies criticality scoring rules to rank demands per shift.
+- **Traceability**: Tracks priority overrides, status changes, and completed work orders.
+- **Faster Decision-Making**: Eliminates switching across disconnected operational tools.
 
 ---
 
-## Objetivos
-
-| # | Objetivo | Descrição |
-|---|---|---|
-| 1 | **Priorização inteligente** | Classificar as notas de acordo com seu nível de criticidade. |
-| 2 | **Integração de dados** | Consolidar informações provenientes de diferentes sistemas em uma única solução. |
-| 3 | **Visibilidade operacional** | Disponibilizar uma fila única de atendimento para a coordenação. |
-| 4 | **Rastreabilidade** | Registrar alterações e notas concluídas ao longo do processo. |
-| 5 | **Agilidade** | Apoiar decisões operacionais com critérios claros e objetivos. |
-
----
-
-## Arquitetura da Solução
+## Solution Architecture
 
 ```mermaid
 flowchart LR
-
-    A["Fontes de Dados<br/>SAP / Sistemas Legados"]
-    B[("Google Cloud<br/>Dados Brutos")]
-    C["Pipeline ETL em Python<br/>NumPy · Pandas · Polars"]
-    D[("SharePoint<br/>Listas Tratadas")]
-    E["Power Apps<br/>Interface e Operação"]
-    F["Encerramento<br/>no SAP"]
-
-    A --> B
-    B --> C
-    C --> D
-    D <--> E
-    E --> F
+    A["Data Sources<br/>ERP / Legacy Systems"] --> B[("Google Cloud<br/>Raw Data")]
+    B --> C["Python ETL Pipeline<br/>NumPy · Pandas · Polars"]
+    C --> D[("SharePoint<br/>Curated Lists")]
+    D <--> E["Power Apps<br/>Operational UI"]
+    E --> F["Closure in ERP"]
 ```
 
-### Visão das Camadas
-
-| Camada | Responsabilidade |
-|---|---|
-| **Google Cloud** | Armazenamento e disponibilização dos dados brutos para processamento. |
-| **Python** | Extração, limpeza, transformação, enriquecimento e cálculo da criticidade. |
-| **SharePoint** | Armazenamento dos dados tratados e integração com o Power Apps. |
-| **Power Apps** | Interface operacional para consulta, priorização e acompanhamento das notas. |
-| **SAP** | Sistema de origem e encerramento das notas de manutenção. |
-
-A arquitetura foi organizada de forma modular, permitindo que cada camada evolua de maneira independente, reduzindo o acoplamento entre processamento, armazenamento e interface.
+| Layer | Responsibility |
+| :--- | :--- |
+| **Google Cloud** | Stores raw extracted snapshots for downstream processing |
+| **Python** | Ingestion, cleaning, enrichment, and criticality scoring |
+| **SharePoint** | Curated operational list storage and Power Apps integration |
+| **Power Apps** | Shift coordination UI for triage, priority adjustments, and tracking |
+| **ERP / SAP** | System of record and final work-order closure |
 
 ---
 
-## Fluxo de Dados
+## Operational Workflow & Prioritization
 
-O pipeline segue as seguintes etapas:
-
-```text
-SAP / Sistemas Legados
-        │
-        ▼
-   Google Cloud
-        │
-        ▼
-      Python
-        │
-        ├── Extração
-        ├── Limpeza
-        ├── Enriquecimento
-        └── Priorização
-        │
-        ▼
-    SharePoint
-        │
-        ▼
-    Power Apps
-        │
-        ▼
- Operação / Coordenação
-        │
-        ▼
- Encerramento no SAP
-```
+1. A maintenance notification is created in the source ERP.
+2. Raw data is staged in cloud storage and processed by the five-stage Python pipeline (`Extract -> Clean -> Enrich -> Score -> Publish`).
+3. Curated items are published to SharePoint and displayed in Power Apps with criticality tiers:
+   - **High**: Immediate action required
+   - **Medium**: Scheduled within the current shift
+   - **Low**: Deferred to the next planned maintenance window
+4. Coordinators review/adjust priorities, maintenance executes the task, and closure is synced back to the ERP.
 
 ---
 
-## Fluxo Operacional
+## Security, Governance & Data Quality
 
-1. A **nota de manutenção** é registrada no sistema de origem.
-2. Os dados são disponibilizados para processamento.
-3. O **pipeline Python** realiza a extração e tratamento dos dados.
-4. As notas são enriquecidas e classificadas de acordo com os critérios definidos.
-5. Os dados tratados são publicados no **SharePoint**.
-6. O **Power Apps** apresenta a fila priorizada.
-7. A **coordenação** analisa e, quando necessário, ajusta a criticidade.
-8. A **manutenção** executa o serviço.
-9. A nota é encerrada no **SAP**.
-10. O aplicativo registra a conclusão para consulta histórica.
+- **Access Control**: Least-privilege IAM roles in GCP, SharePoint list permissions, and role-based access in Power Apps.
+- **Credential Hygiene**: Zero secrets or credentials stored in source control.
+- **Traceability**: Logs priority changes, status transitions, actor, and timestamps.
+- **Data Quality**: Field standardization, deduplication, and schema validation prior to publishing.
 
 ---
 
-## Critérios de Priorização
+## Confidentiality & License
 
-As notas são classificadas de acordo com seu nível de criticidade.
-
-| Nível | Indicador | Significado |
-|---|---|---|
-| **Alta** | 🔴 Vermelho | Demanda atuação imediata ou prioridade elevada. |
-| **Média** | 🟡 Amarelo | Deve ser tratada dentro do planejamento do turno. |
-| **Baixa** | 🔵 Azul | Pode aguardar uma janela adequada de manutenção. |
-
-A coordenação pode ajustar o nível de criticidade diretamente no aplicativo, de acordo com as regras operacionais estabelecidas.
-
-> **Observação:** as regras, pesos e parâmetros de priorização são específicos do ambiente corporativo e não são disponibilizados publicamente neste repositório.
-
----
-
-## Pipeline de Dados
-
-O processamento é estruturado em cinco etapas principais:
-
-| Etapa | Descrição |
-|---|---|
-| **Extrair** | Leitura dos dados disponibilizados no ambiente de origem. |
-| **Limpar** | Padronização de campos e tratamento de inconsistências. |
-| **Enriquecer** | Cruzamento das notas com informações complementares. |
-| **Pontuar** | Aplicação das regras de criticidade e priorização. |
-| **Publicar** | Disponibilização dos dados tratados no SharePoint. |
-
-O processamento utiliza Python e bibliotecas voltadas para manipulação e análise de dados.
-
----
-
-## Stack Tecnológica
-
-### Dados e Processamento
-
-- **Python 3.10+**
-- **NumPy**
-- **Pandas**
-- **Polars**
-
-### Cloud
-
-- **Google Cloud Platform (GCP)**
-- Serviços de armazenamento e processamento de dados utilizados conforme a arquitetura corporativa.
-
-### Armazenamento e Integração
-
-- **Microsoft SharePoint**
-- Listas utilizadas como camada de dados para a aplicação.
-
-### Aplicação
-
-- **Microsoft Power Apps**
-- Aplicativo Canvas integrado ao SharePoint.
-
-### Sistemas Corporativos
-
-- **SAP**
-- Sistemas legados utilizados como fontes de informação operacional.
-
----
-
-## Segurança e Governança
-
-A solução considera princípios de segurança e governança em todas as etapas do fluxo de dados.
-
-### Controle de Acesso
-
-- Controle de acesso aos recursos do Google Cloud por IAM;
-- Princípio do menor privilégio;
-- Controle de permissões no SharePoint;
-- Controle de acesso ao Power Apps conforme perfil de usuário.
-
-### Proteção de Credenciais
-
-Credenciais, tokens, chaves e informações sensíveis **não devem ser armazenados no código-fonte ou versionados no Git**.
-
-Arquivos contendo informações sensíveis devem permanecer fora do repositório público.
-
-### Rastreabilidade
-
-A solução permite registrar informações relacionadas à operação, como:
-
-- Alterações de prioridade;
-- Alterações de status;
-- Usuário responsável pela ação;
-- Data e horário das alterações;
-- Notas concluídas.
-
----
-
-## Qualidade dos Dados
-
-Antes da publicação no SharePoint, os dados passam por etapas de tratamento e validação.
-
-O pipeline busca garantir:
-
-- Padronização dos campos;
-- Tratamento de valores inconsistentes;
-- Controle de duplicidades;
-- Validação das informações necessárias;
-- Consistência dos dados publicados.
-
-Essa abordagem reduz a possibilidade de informações inconsistentes chegarem à camada de operação.
-
-
-## Status do Projeto
-
-**Status:** ✅ Concluído
-
-O projeto foi desenvolvido como uma solução corporativa interna para apoiar o gerenciamento e a priorização das notas de manutenção por turno.
-
-Este repositório apresenta a **arquitetura, fluxo de dados, tecnologias e conceitos utilizados**, sem disponibilizar componentes proprietários ou informações confidenciais.
-
----
-
-## Responsáveis
-
-**Equipe responsável:** Confiabilidade e Processos
-
-**Responsáveis técnicos:**  
-Ryan Piége · Luiz Araujo
-
----
-
-## Confidencialidade
-
-> Projeto desenvolvido para uso interno da **Suzano**.
->
-> As informações apresentadas neste documento possuem finalidade técnica e de portfólio. Dados, credenciais, informações operacionais sensíveis, código proprietário e detalhes internos dos sistemas corporativos não são disponibilizados neste repositório.
-
----
-
-## Licença
-
-Este projeto não possui licença de código aberto.
-
-O conteúdo disponibilizado neste repositório é destinado exclusivamente à documentação e apresentação da arquitetura da solução.
+This architectural case study contains zero proprietary code, corporate identifiers, or operational data.  
+All content is intended solely for architectural documentation and portfolio presentation.
