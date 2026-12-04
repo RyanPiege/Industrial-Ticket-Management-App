@@ -1,4 +1,4 @@
-# Industrial Ticket Management App (Architecture Case Study)
+# Industrial Ticket Management App
 
 > Integrated solution architecture for prioritizing and managing shift maintenance notifications and operational tickets.
 
